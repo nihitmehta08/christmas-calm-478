@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Christmas Calm — 4•7•8 Breathing</title>
+  <meta name="description" content="A cozy, Christmas-themed 4-7-8 breathing timer. One file. GitHub Pages ready." />
+  <style>
+    :root{
+      --bg1:#07131b;
+      --bg2:#0b2a23;
+      --card:#0b141d99;
+      --text:#eef6ff;
+      --muted:#b9c7d6;
+      --ring:#ffffffcc;
+      --ring2:#ffffff33;
+      --btn:#ffffff14;
+      --btn2:#ffffff22;
+      --danger:#ffb3b3;
+      --good:#b8ffd6;
+      --shadow: 0 18px 50px rgba(0,0,0,.45);
+      --radius: 22px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 20% 20%, rgba(255,255,255,.08), transparent 55%),
+        radial-gradient(900px 700px at 80% 25%, rgba(255,255,255,.06), transparent 50%),
+        radial-gradient(900px 900px at 60% 80%, rgba(255,255,255,.06), transparent 55%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+    }
+
+    /* Snow canvas sits behind */
+    #snow{position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.9}
+
+    .wrap{
+      position:relative;
+      z-index:1;
+      min-height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+
+    .card{
+      width:min(980px, 100%);
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow:var(--shadow);
+      border-radius:var(--radius);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      overflow:hidden;
+    }
+
+    header{
+      display:flex;
+      gap:14px;
+      align-items:center;
+      padding:18px 18px 14px 18px;
+      border-bottom:1px solid rgba(255,255,255,.10);
+    }
+
+    .badge{
+      width:44px;height:44px;border-radius:14px;
+      display:grid; place-items:center;
+      background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.06));
+      border:1px solid rgba(255,255,255,.14);
+      font-size:20px;
+    }
+
+    header .title{
+      line-height:1.15;
+    }
+    header h1{
+      margin:0;
+      font-weight:700;
+      letter-spacing:.2px;
+      font-size:18px;
+    }
+    header p{
+      margin:4px 0 0;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:0;
+    }
+
+    @media (max-width: 860px){
+      .grid{grid-template-columns:1fr}
+    }
+
+    .left, .right{
+      padding:18px;
+    }
+
+    .left{
+      border-right:1px solid rgba(255,255,255,.10);
+    }
+    @media (max-width: 860px){
+      .left{border-right:none; border-bottom:1px solid rgba(255,255,255,.10)}
+    }
+
+    .big{
+      display:flex;
+      gap:18px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+
+    .phase{
+      flex:1 1 280px;
+      min-width:260px;
+    }
+    .phase .label{
+      display:flex;
+      align-items:baseline;
+      gap:10px;
+      margin-bottom:6px;
+    }
+    .phase .label .pill{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.18);
+      color:var(--muted);
+    }
+
+    .phase h2{
+      margin:0;
+      font-size:28px;
+      letter-spacing:.2px;
+    }
+    .phase .sub{
+      margin-top:8px;
+      color:var(--muted);
+      font-size:14px;
+      max-width:52ch;
+    }
+
+    .ringWrap{
+      width:260px;
+      height:260px;
+      display:grid;
+      place-items:center;
+      position:relative;
+      margin-left:auto;
+    }
+
+    .ringText{
+      position:absolute;
+      inset:0;
+      display:grid;
+      place-items:center;
+      text-align:center;
+      padding:18px;
+      pointer-events:none;
+    }
+    .ringText .time{
+      font-family:var(--mono);
+      font-size:38px;
+      letter-spacing:1px;
+      margin:0;
+    }
+    .ringText .meta{
+      margin:8px 0 0;
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .controls{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:16px;
+    }
+
+    button{
+      appearance:none;
+      border:none;
+      color:var(--text);
+      background:var(--btn);
+      border:1px solid rgba(255,255,255,.14);
+      padding:11px 14px;
+      border-radius:14px;
+      cursor:pointer;
+      font-weight:650;
+      letter-spacing:.2px;
+      transition: transform .04s ease, background .2s ease, border-color .2s ease;
+      user-select:none;
+    }
+    button:hover{ background:var(--btn2); border-color: rgba(255,255,255,.22) }
+    button:active{ transform: translateY(1px) scale(.99) }
+    button[disabled]{opacity:.55; cursor:not-allowed}
+
+    .primary{
+      background: linear-gradient(135deg, rgba(255,255,255,.24), rgba(255,255,255,.10));
+      border-color: rgba(255,255,255,.22);
+    }
+
+    .ghost{
+      background:transparent;
+    }
+
+    .row{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin-top:18px;
+      padding-top:16px;
+      border-top:1px solid rgba(255,255,255,.10);
+    }
+
+    .settings{
+      display:grid;
+      gap:12px;
+      margin-top:4px;
+    }
+
+    .set{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      padding:12px 12px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.16);
+    }
+    .set label{
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    select, input[type="checkbox"]{
+      accent-color: #ffffff;
+    }
+    select{
+      background: rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.14);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:14px;
+      font-weight:650;
+      cursor:pointer;
+    }
+    option{color:#0b141d}
+
+    .tiny{
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.45;
+      margin:10px 0 0;
+    }
+
+    .right h3{
+      margin:0 0 10px 0;
+      font-size:15px;
+      letter-spacing:.2px;
+    }
+
+    .steps{
+      display:grid;
+      gap:10px;
+    }
+
+    .step{
+      padding:12px 12px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.16);
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+    }
+    .dot{
+      width:10px;height:10px;border-radius:999px;
+      margin-top:6px;
+      background: rgba(255,255,255,.75);
+      box-shadow: 0 0 0 4px rgba(255,255,255,.10);
+      flex:0 0 auto;
+    }
+    .step b{display:block; font-size:13px}
+    .step span{display:block; font-size:12px; color:var(--muted); margin-top:4px}
+
+    .footer{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      padding:14px 18px;
+      border-top:1px solid rgba(255,255,255,.10);
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .kbd{
+      font-family:var(--mono);
+      font-size:11px;
+      padding:3px 7px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.14);
+      color:var(--text);
+    }
+
+    .sr-only{
+      position:absolute;
+      width:1px;height:1px;
+      padding:0;margin:-1px;
+      overflow:hidden;
+      clip:rect(0,0,0,0);
+      border:0;
+    }
+
+    /* Gentle pulse synced in JS */
+    .glow{
+      position:absolute;
+      inset:-40px;
+      border-radius:999px;
+      background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.12), transparent 55%);
+      filter: blur(1px);
+      opacity:.9;
+      transform: scale(0.94);
+      transition: transform 1200ms ease, opacity 1200ms ease;
+      pointer-events:none;
+      z-index:0;
+    }
+
+    .ringWrap > svg{z-index:1}
+    .ringText{z-index:2}
+
+    .toast{
+      position:fixed;
+      left:50%;
+      transform:translateX(-50%);
+      bottom:18px;
+      z-index:2;
+      background: rgba(0,0,0,.55);
+      border:1px solid rgba(255,255,255,.14);
+      color: var(--text);
+      padding:10px 12px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      font-size:12px;
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    .toast.show{
+      opacity:1;
+      transform:translateX(-50%) translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<div class="wrap">
+  <div class="card" role="application" aria-label="Christmas Calm 4-7-8 breathing timer">
+    <header>
+      <div class="badge" aria-hidden="true">🎄</div>
+      <div class="title">
+        <h1>Christmas Calm — 4•7•8 Breathing</h1>
+        <p>Inhale 4 • Hold 7 • Exhale 8. A tiny pause for a busy season.</p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="left">
+        <div class="big">
+          <div class="phase">
+            <div class="label">
+              <span class="pill" id="cyclePill">Cycle 0 / 4</span>
+              <span class="pill" id="statusPill">Ready</span>
+            </div>
+            <h2 id="phaseTitle">Press Start</h2>
+            <div class="sub" id="phaseSub">Set your cycles, then breathe with the ring. Keep your shoulders soft.</div>
+
+            <div class="controls" aria-label="Timer controls">
+              <button class="primary" id="startBtn">Start</button>
+              <button id="pauseBtn" disabled>Pause</button>
+              <button class="ghost" id="resetBtn">Reset</button>
+            </div>
+
+            <div class="row" aria-label="Quick settings">
+              <div class="settings" style="width:min(520px,100%)">
+                <div class="set">
+                  <div>
+                    <label for="cyclesSel">Cycles</label>
+                    <div class="tiny">Most people feel it by cycle 2–3.</div>
+                  </div>
+                  <select id="cyclesSel" aria-label="Select number of cycles">
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4" selected>4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                  </select>
+                </div>
+
+                <div class="set">
+                  <div>
+                    <label for="soundChk">Sound cue</label>
+                    <div class="tiny">A soft chime at each phase change.</div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:10px">
+                    <input id="soundChk" type="checkbox" />
+                    <span class="pill" style="font-family:var(--mono)">Space</span>
+                  </div>
+                </div>
+
+                <div class="set">
+                  <div>
+                    <label for="reduceMotionChk">Reduce motion</label>
+                    <div class="tiny">Less snow + less pulsing. (Also follows your system preference.)</div>
+                  </div>
+                  <input id="reduceMotionChk" type="checkbox" />
+                </div>
+              </div>
+            </div>
+
+            <p class="tiny">
+              Tip: breathe quietly through the nose on inhale; exhale slowly through the mouth.
+              If you feel lightheaded, return to normal breathing.
+            </p>
+          </div>
+
+          <div class="ringWrap" aria-label="Breathing ring">
+            <div class="glow" id="glow" aria-hidden="true"></div>
+            <!-- Progress ring -->
+            <svg width="260" height="260" viewBox="0 0 260 260" role="img" aria-label="Progress ring">
+              <defs>
+                <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="rgba(0,0,0,.35)"/>
+                </filter>
+              </defs>
+              <circle cx="130" cy="130" r="104" fill="rgba(0,0,0,.18)" filter="url(#softShadow)"></circle>
+              <circle cx="130" cy="130" r="96" fill="transparent" stroke="var(--ring2)" stroke-width="14"></circle>
+              <circle id="prog" cx="130" cy="130" r="96" fill="transparent"
+                      stroke="var(--ring)" stroke-width="14" stroke-linecap="round"
+                      stroke-dasharray="603.19" stroke-dashoffset="603.19"
+                      transform="rotate(-90 130 130)"></circle>
+            </svg>
+            <div class="ringText">
+              <p class="time" id="timeBig">00</p>
+              <p class="meta" id="metaText">4•7•8 breathing</p>
+              <span class="sr-only" id="ariaLive" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="right">
+        <h3>How to do 4•7•8</h3>
+        <div class="steps">
+          <div class="step">
+            <div class="dot" aria-hidden="true"></div>
+            <div>
+              <b>Inhale — 4 seconds</b>
+              <span>Gentle, quiet breath in. Let the ring expand.</span>
+            </div>
+          </div>
+          <div class="step">
+            <div class="dot" aria-hidden="true"></div>
+            <div>
+              <b>Hold — 7 seconds</b>
+              <span>Relax your face and shoulders. No strain.</span>
+            </div>
+          </div>
+          <div class="step">
+            <div class="dot" aria-hidden="true"></div>
+            <div>
+              <b>Exhale — 8 seconds</b>
+              <span>Slow, steady release. Let the ring soften and shrink.</span>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="margin-top:16px">Keyboard</h3>
+        <div class="steps">
+          <div class="step">
+            <div class="dot" aria-hidden="true"></div>
+            <div>
+              <b><span class="kbd">Space</span> Start / Pause</b>
+              <span>Quick control while you keep your eyes soft.</span>
+            </div>
+          </div>
+          <div class="step">
+            <div class="dot" aria-hidden="true"></div>
+            <div>
+              <b><span class="kbd">R</span> Reset</b>
+              <span>Back to ready state.</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="tiny" style="margin-top:14px">
+          A Christmas pause isn’t laziness — it’s fuel.  
+          <span style="color:var(--good)">Breathe. Be present. Continue.</span>
+        </p>
+      </aside>
+    </div>
+
+    <div class="footer">
+      <div>Made to run as a single <span class="kbd">index.html</span> on GitHub Pages.</div>
+      <div>🎁 Day 16: A quiet gift.</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  // ---------- Settings / Preferences ----------
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const cyclesSel = document.getElementById('cyclesSel');
+  const soundChk = document.getElementById('soundChk');
+  const reduceMotionChk = document.getElementById('reduceMotionChk');
+
+  reduceMotionChk.checked = prefersReducedMotion;
+
+  // ---------- UI Elements ----------
+  const startBtn = document.getElementById('startBtn');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const resetBtn = document.getElementById('resetBtn');
+
+  const phaseTitle = document.getElementById('phaseTitle');
+  const phaseSub = document.getElementById('phaseSub');
+  const cyclePill = document.getElementById('cyclePill');
+  const statusPill = document.getElementById('statusPill');
+
+  const timeBig = document.getElementById('timeBig');
+  const metaText = document.getElementById('metaText');
+  const ariaLive = document.getElementById('ariaLive');
+
+  const prog = document.getElementById('prog');
+  const glow = document.getElementById('glow');
+
+  const toast = document.getElementById('toast');
+
+  // Ring math
+  const circumference = 2 * Math.PI * 96; // r=96
+  prog.style.strokeDasharray = circumference.toFixed(2);
+  prog.style.strokeDashoffset = circumference.toFixed(2);
+
+  // ---------- Breathing Model ----------
+  const PHASES = [
+    { key: 'inhale', label: 'Inhale', seconds: 4, hint: 'Breathe in gently through the nose.' },
+    { key: 'hold',   label: 'Hold',   seconds: 7, hint: 'Stay soft. No strain.' },
+    { key: 'exhale', label: 'Exhale', seconds: 8, hint: 'Slow, steady release through the mouth.' },
+  ];
+
+  // State
+  let timer = null;
+  let running = false;
+  let currentCycle = 0;           // completed cycles
+  let totalCycles = parseInt(cyclesSel.value, 10);
+  let phaseIndex = 0;
+  let phaseRemaining = PHASES[0].seconds;
+  let phaseElapsed = 0;
+  let lastTick = 0;               // for accurate timing
+  let beepUnlocked = false;
+
+  // ---------- Sound (WebAudio) ----------
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  function chime(kind='soft') {
+    if (!soundChk.checked) return;
+    try {
+      ensureAudio();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+
+      // A gentle chime: short sine with quick decay
+      const base = (kind === 'done') ? 523.25 : (kind === 'phase' ? 392.00 : 329.63); // C5 / G4 / E4
+      o.type = 'sine';
+      o.frequency.setValueAtTime(base, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.12, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start(now);
+      o.stop(now + 0.24);
+    } catch (e) {
+      // no-op if audio fails
+    }
+  }
+
+  // ---------- Toast ----------
+  let toastT = null;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(()=> toast.classList.remove('show'), 1600);
+  }
+
+  // ---------- Helpers ----------
+  function setStatus(text){
+    statusPill.textContent = text;
+  }
+
+  function setCyclePill(){
+    cyclePill.textContent = `Cycle ${currentCycle} / ${totalCycles}`;
+  }
+
+  function setPhaseUI(){
+    const p = PHASES[phaseIndex];
+    phaseTitle.textContent = p.label;
+    phaseSub.textContent = p.hint;
+    metaText.textContent = `${p.label} • ${p.seconds}s`;
+    ariaLive.textContent = `${p.label}.`;
+  }
+
+  function setTimeDisplay(sec){
+    timeBig.textContent = String(sec).padStart(2,'0');
+  }
+
+  function setRingProgress(progress01){
+    // progress01: 0..1 within current phase
+    const offset = circumference * (1 - progress01);
+    prog.style.strokeDashoffset = offset.toFixed(2);
+  }
+
+  function setGlowForPhase(progress01){
+    // Gentle size changes to cue breathing without clutter
+    const rm = reduceMotionChk.checked;
+    if (rm){
+      glow.style.opacity = '0.5';
+      glow.style.transform = 'scale(0.96)';
+      return;
+    }
+
+    const key = PHASES[phaseIndex].key;
+    if (key === 'inhale'){
+      // expand
+      const s = 0.90 + (0.22 * progress01);
+      glow.style.opacity = (0.70 + 0.25 * progress01).toFixed(2);
+      glow.style.transform = `scale(${s.toFixed(3)})`;
+    } else if (key === 'hold'){
+      glow.style.opacity = '0.95';
+      glow.style.transform = 'scale(1.12)';
+    } else {
+      // exhale: shrink
+      const s = 1.12 - (0.22 * progress01);
+      glow.style.opacity = (0.95 - 0.25 * progress01).toFixed(2);
+      glow.style.transform = `scale(${s.toFixed(3)})`;
+    }
+  }
+
+  function resetState(hard=true){
+    stopTimer();
+    running = false;
+    startBtn.disabled = false;
+    pauseBtn.disabled = true;
+    pauseBtn.textContent = 'Pause';
+    setStatus('Ready');
+    currentCycle = 0;
+    totalCycles = parseInt(cyclesSel.value, 10);
+    phaseIndex = 0;
+    phaseRemaining = PHASES[0].seconds;
+    phaseElapsed = 0;
+    setCyclePill();
+    setPhaseUI();
+    setTimeDisplay(PHASES[0].seconds);
+    setRingProgress(0);
+    setGlowForPhase(0);
+    if (hard) showToast('Reset');
+  }
+
+  function startTimer(){
+    // Unlock sound on user gesture if needed
+    if (!beepUnlocked && soundChk.checked){
+      try { ensureAudio(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch(e){}
+      beepUnlocked = true;
+    }
+
+    running = true;
+    startBtn.disabled = true;
+    pauseBtn.disabled = false;
+    setStatus('Breathing');
+    setCyclePill();
+    setPhaseUI();
+    lastTick = performance.now();
+
+    // kick immediate UI update
+    tick();
+
+    timer = requestAnimationFrame(loop);
+  }
+
+  function stopTimer(){
+    if (timer){
+      cancelAnimationFrame(timer);
+      timer = null;
+    }
+  }
+
+  function pauseTimer(){
+    running = false;
+    startBtn.disabled = false;
+    pauseBtn.disabled = false;
+    pauseBtn.textContent = 'Resume';
+    setStatus('Paused');
+    stopTimer();
+  }
+
+  function resumeTimer(){
+    running = true;
+    startBtn.disabled = true;
+    pauseBtn.textContent = 'Pause';
+    setStatus('Breathing');
+    lastTick = performance.now();
+    timer = requestAnimationFrame(loop);
+  }
+
+  function completeAll(){
+    stopTimer();
+    running = false;
+    startBtn.disabled = false;
+    pauseBtn.disabled = true;
+    pauseBtn.textContent = 'Pause';
+    setStatus('Complete');
+    phaseTitle.textContent = 'Merry & Calm';
+    phaseSub.textContent = 'Carry this quiet into the next moment.';
+    metaText.textContent = 'Done • You did it';
+    ariaLive.textContent = 'Breathing complete.';
+    setTimeDisplay(0);
+    setRingProgress(1);
+    setGlowForPhase(1);
+    chime('done');
+    showToast('Complete 🎁');
+  }
+
+  function nextPhase(){
+    phaseIndex++;
+    phaseElapsed = 0;
+
+    if (phaseIndex >= PHASES.length){
+      // finished one cycle
+      phaseIndex = 0;
+      currentCycle++;
+
+      if (currentCycle >= totalCycles){
+        completeAll();
+        return;
+      }
+    }
+
+    phaseRemaining = PHASES[phaseIndex].seconds;
+    setCyclePill();
+    setPhaseUI();
+    chime('phase');
+  }
+
+  function tick(dt=0){
+    // dt is in ms
+    if (!running) return;
+
+    // decrement remaining based on dt
+    if (dt > 0){
+      const deltaSec = dt / 1000;
+      phaseRemaining -= deltaSec;
+      phaseElapsed += deltaSec;
+    }
+
+    const p = PHASES[phaseIndex];
+    const progress01 = Math.min(Math.max(phaseElapsed / p.seconds, 0), 1);
+
+    // update visuals
+    setGlowForPhase(progress01);
+    setRingProgress(progress01);
+
+    // time readout: ceil remaining, but keep stable at phase boundaries
+    const display = Math.max(0, Math.ceil(phaseRemaining - 1e-9));
+    setTimeDisplay(display);
+
+    if (phaseRemaining <= 0){
+      nextPhase();
+    }
+  }
+
+  function loop(now){
+    const dt = now - lastTick;
+    lastTick = now;
+    tick(dt);
+    if (running) timer = requestAnimationFrame(loop);
+  }
+
+  // ---------- Events ----------
+  startBtn.addEventListener('click', () => {
+    // If paused (resume), else start fresh
+    if (!running && pauseBtn.textContent === 'Resume'){
+      resumeTimer();
+      return;
+    }
+    resetState(false);
+    startTimer();
+    chime('soft');
+    showToast('Start');
+  });
+
+  pauseBtn.addEventListener('click', () => {
+    if (!running){
+      resumeTimer();
+      showToast('Resume');
+      return;
+    }
+    pauseTimer();
+    showToast('Paused');
+  });
+
+  resetBtn.addEventListener('click', () => resetState(true));
+
+  cyclesSel.addEventListener('change', () => {
+    totalCycles = parseInt(cyclesSel.value, 10);
+    if (!running){
+      setCyclePill();
+    } else {
+      // If running and cycles changed, keep current position but update total
+      setCyclePill();
+      showToast(`Cycles: ${totalCycles}`);
+    }
+  });
+
+  reduceMotionChk.addEventListener('change', () => {
+    // immediately update glow + snow density
+    setGlowForPhase(0);
+    showToast(reduceMotionChk.checked ? 'Reduced motion' : 'Motion on');
+  });
+
+  // Keyboard controls
+  window.addEventListener('keydown', (e) => {
+    if (e.key === ' '){
+      e.preventDefault();
+      if (running) pauseBtn.click();
+      else startBtn.click();
+    }
+    if (e.key.toLowerCase() === 'r'){
+      resetBtn.click();
+    }
+  });
+
+  // ---------- Snow (Canvas) ----------
+  const canvas = document.getElementById('snow');
+  const ctx = canvas.getContext('2d');
+
+  let W = 0, H = 0;
+  let flakes = [];
+
+  function resize(){
+    W = canvas.width = window.innerWidth * devicePixelRatio;
+    H = canvas.height = window.innerHeight * devicePixelRatio;
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function makeFlakes(){
+    const rm = reduceMotionChk.checked;
+    const count = rm ? 45 : 120;
+    flakes = Array.from({length: count}, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: (Math.random() * 1.6 + 0.6) * devicePixelRatio,
+      vy: (Math.random() * 0.55 + 0.35) * devicePixelRatio,
+      vx: (Math.random() * 0.22 - 0.11) * devicePixelRatio,
+      a: Math.random() * Math.PI * 2
+    }));
+  }
+  makeFlakes();
+
+  // Rebuild flakes if reduce motion toggled
+  reduceMotionChk.addEventListener('change', makeFlakes);
+
+  function drawSnow(){
+    ctx.clearRect(0,0,W,H);
+
+    // subtle twinkle gradient
+    const g = ctx.createLinearGradient(0,0,W,H);
+    g.addColorStop(0, 'rgba(255,255,255,.08)');
+    g.addColorStop(1, 'rgba(255,255,255,.02)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0,0,W,H);
+
+    ctx.fillStyle = 'rgba(255,255,255,.75)';
+    for (const f of flakes){
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI*2);
+      ctx.fill();
+    }
+  }
+
+  function stepSnow(){
+    const rm = reduceMotionChk.checked;
+    for (const f of flakes){
+      f.a += 0.01;
+      f.y += f.vy;
+      f.x += f.vx + (rm ? 0 : Math.sin(f.a) * 0.15 * devicePixelRatio);
+
+      if (f.y > H + 10 * devicePixelRatio){
+        f.y = -10 * devicePixelRatio;
+        f.x = Math.random() * W;
+      }
+      if (f.x < -10 * devicePixelRatio) f.x = W + 10 * devicePixelRatio;
+      if (f.x > W + 10 * devicePixelRatio) f.x = -10 * devicePixelRatio;
+    }
+  }
+
+  let snowT = null;
+  function snowLoop(){
+    stepSnow();
+    drawSnow();
+    snowT = requestAnimationFrame(snowLoop);
+  }
+  snowLoop();
+
+  // Stop snow if tab inactive (battery friendly)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden){
+      if (snowT) cancelAnimationFrame(snowT);
+      snowT = null;
+    } else {
+      if (!snowT) snowLoop();
+    }
+  });
+
+  // ---------- Init ----------
+  setCyclePill();
+  setPhaseUI();
+  setTimeDisplay(PHASES[0].seconds);
+  setRingProgress(0);
+  setGlowForPhase(0);
+
+})();
+</script>
+</body>
+</html>
